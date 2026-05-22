@@ -8,6 +8,12 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { email, password, name } = body;
 
+    const passwordRegex =
+      /^(?=.*[A-Za-z])(?=.*[\d\W]).{8,}$/;
+
+    const emailRegex =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     // Validation
     if (!email || !password || !name) {
       return NextResponse.json(
@@ -16,12 +22,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (password.length < 6) {
-      return NextResponse.json(
-        { error: "Password must be at least 6 characters" },
-        { status: 400 }
-      );
-    }
+    if (!emailRegex.test(email)) {
+  return NextResponse.json(
+    { error: "Please enter a valid email address." },
+    { status: 400 }
+  );
+}
+
+    if (!passwordRegex.test(password)) {
+  return NextResponse.json(
+    {
+      error:
+        "Password must be at least 8 characters and include at least one number or special character.",
+    },
+    { status: 400 }
+  );
+}
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
