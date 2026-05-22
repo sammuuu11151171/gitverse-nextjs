@@ -116,10 +116,18 @@ export default function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [passwordError, setPasswordError] = useState("");
+  const [confirmPasswordError, setConfirmPasswordError] = useState("");
+
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isPageLoading, setIsPageLoading] = useState(true);
+
+  const passwordRegex = /^(?=.*[A-Za-z])(?=.*[\d\W]).{8,}$/;
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
@@ -161,10 +169,10 @@ export default function Signup() {
       return;
     }
 
-    if (!email.includes("@")) {
+    if (!emailRegex.test(email)) {
       toast({
-        title: "Error",
-        description: "Please enter a valid email address",
+        title: "Invalid Email",
+        description: "Please enter a valid email address.",
         variant: "destructive",
       });
       return;
@@ -172,17 +180,18 @@ export default function Signup() {
 
     if (password !== confirmPassword) {
       toast({
-        title: "Error",
-        description: "Passwords do not match",
+        title: "Password Mismatch",
+        description: "Passwords do not match.",
         variant: "destructive",
       });
       return;
     }
 
-    if (password.length < 6) {
+    if (!passwordRegex.test(password)) {
       toast({
-        title: "Error",
-        description: "Password must be at least 6 characters long",
+        title: "Weak Password",
+        description:
+          "Password must be at least 8 characters and include at least one number or special character.",
         variant: "destructive",
       });
       return;
@@ -362,21 +371,47 @@ export default function Signup() {
                       type="password"
                       placeholder="••••••••"
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+
+                        setPassword(value);
+
+                        if (!passwordRegex.test(value)) {
+                          setPasswordError(
+                            "Minimum 8 characters with at least one number or special character.",
+                          );
+                        } else {
+                          setPasswordError("");
+                        }
+
+                        if (confirmPassword && value !== confirmPassword) {
+                          setConfirmPasswordError("Passwords do not match.");
+                        } else {
+                          setConfirmPasswordError("");
+                        }
+                      }}
                       className="pl-10"
                       required
                     />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Must be at least 8 characters
+                    Must be at least 8 characters with one number or special
+                    character
                   </p>
+
+                  {passwordError && (
+                    <p className="text-xs text-red-500">{passwordError}</p>
+                  )}
                 </div>
 
                 <div
                   className="space-y-2 animate-fade-in-up"
                   style={{ animationDelay: "210ms" }}
                 >
-                  <label htmlFor="confirmPassword" className="text-sm font-medium">
+                  <label
+                    htmlFor="confirmPassword"
+                    className="text-sm font-medium"
+                  >
                     Confirm Password
                   </label>
                   <div className="relative">
@@ -386,11 +421,26 @@ export default function Signup() {
                       type="password"
                       placeholder="••••••••"
                       value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+
+                        setConfirmPassword(value);
+
+                        if (password && value !== password) {
+                          setConfirmPasswordError("Passwords do not match.");
+                        } else {
+                          setConfirmPasswordError("");
+                        }
+                      }}
                       className="pl-10"
                       required
                     />
                   </div>
+                  {confirmPasswordError && (
+                    <p className="text-xs text-red-500">
+                      {confirmPasswordError}
+                    </p>
+                  )}
                 </div>
 
                 {repoUrl && (
